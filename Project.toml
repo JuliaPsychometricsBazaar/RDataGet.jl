@@ -26,7 +26,7 @@ UrlDownload = "856ac37a-3032-4c1c-9122-f86d88358c8b"
 
 [compat]
 Arrow = "2.8.1"
-CSV = "0.10"
+CSV = "0.10.13"
 CodecBzip2 = "0.8"
 CodecXz = "0.7"
 CodecZlib = "0.7"
