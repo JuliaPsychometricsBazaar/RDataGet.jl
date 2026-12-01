@@ -18,7 +18,8 @@ jobs:
       fail-fast: false
       matrix:
         version:
-          - '1.12'
+          - '1.13'
+          - '~1.14.0-0'
         os:
           - ubuntu-latest
         arch:
@@ -29,9 +30,24 @@ jobs:
         with:
           version: ${{ matrix.version }}
           arch: ${{ matrix.arch }}
+      - name: Isolate the test workspace from documentation dependencies
+        if: ${{ matrix.version == '1.13' }}
+        run: |
+          julia -e '
+            using TOML
+            project = TOML.parsefile("Project.toml")
+            project["workspace"]["projects"] = ["test"]
+            open(io -> TOML.print(io, project), "Project.toml", "w")'
       - uses: julia-actions/cache@v1
+      - uses: julia-actions/julia-downgrade-compat@v2
+        if: ${{ matrix.version == '1.13' }}
+        with:
+          projects: '.,test'
       - uses: julia-actions/julia-buildpkg@v1
       - uses: julia-actions/julia-runtest@v1
+        with:
+          allow_reresolve: ${{ matrix.version != '1.13' }}
+          force_latest_compatible_version: ${{ matrix.version == '1.13' && 'false' || 'auto' }}
   docs:
     name: Documentation
     runs-on: ubuntu-latest
